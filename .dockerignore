@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+node_modules
+spec
+tasks
+tests
+static
+*.md

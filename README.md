@@ -18,6 +18,17 @@ python3 -m http.server 8000
 ES modules do not load from `file://`, so use a local server. An internet
 connection is needed for the Alpine.js CDN script.
 
+## Docker
+
+```sh
+docker build -t vimrc-configurator .
+docker run --rm -p 8080:80 vimrc-configurator
+# open http://localhost:8080
+```
+
+The image is nginx:alpine plus the four static files; no build step or runtime
+dependencies beyond internet access for the Alpine.js CDN.
+
 ## Test
 
 ```sh
