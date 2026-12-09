@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a clean, plugin-free Vim .vimrc in your browser and learn the Vim basics.">
+  <title>Vim config generator — plugin-free .vimrc builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body x-data="vimrcApp" :data-theme="theme">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="logo" aria-hidden="true">:wq</span>
+        <span class="brand-name">Vimrc Configurator</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#generator">Generator</a>
+        <a href="#install">Install</a>
+        <a href="#learn">Learn</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <button type="button" class="btn btn-ghost" @click="toggleTheme()"
+              :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
+        <span x-text="theme === 'dark' ? 'Light mode' : 'Dark mode'">Dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <p class="eyebrow">Vim 9 · plugin-free</p>
+      <h1>Vim config generator</h1>
+      <p class="lead">
+        Pick a preset, change what you like, and copy a commented
+        <code>~/.vimrc</code>. Every option is stock Vim — no plugin manager,
+        no plugins.
+      </p>
+      <p class="meta">Tested on Vim 9.2 · 42 options · runs entirely in your browser</p>
+    </section>
+
+    <section class="generator" id="generator" aria-label="Generator">
+      <div class="presetbar">
+        <span class="preset-label" id="preset-label">Preset</span>
+        <div class="presets" role="group" aria-labelledby="preset-label">
+          <button type="button" class="pill" :class="{ active: preset === 'minimal' }"
+                  :aria-pressed="preset === 'minimal'" @click="minimal()">Minimal</button>
+          <button type="button" class="pill" :class="{ active: preset === 'sensible' }"
+                  :aria-pressed="preset === 'sensible'" @click="sensible()">Sensible</button>
+          <button type="button" class="pill" :class="{ active: preset === 'everything' }"
+                  :aria-pressed="preset === 'everything'" @click="everything()">Everything</button>
+          <button type="button" class="pill" :class="{ active: preset === 'modeless' }"
+                  :aria-pressed="preset === 'modeless'" @click="modeless()">Modeless</button>
+        </div>
+
+        <div class="presetbar-side">
+          <label class="switch">
+            <input type="checkbox" x-model="showAdvanced" @change="save()">
+            <span>Show extras <span class="muted">(<span x-text="advanced.length">13</span>)</span></span>
+          </label>
+          <button type="button" class="btn btn-ghost" @click="reset()">Reset</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="controls">
+          <template x-for="g in groups" :key="g.category">
+            <section class="group">
+              <h2 x-text="g.category"></h2>
+              <div class="card">
+                <template x-for="s in g.items" :key="s.id">
+                  <div class="row">
+                    <label class="row-label"
+                           :for="s.type === 'select' ? 'sel-' + s.id : 'opt-' + s.id">
+                      <span x-text="s.label"></span>
+                      <small x-show="s.hint" x-text="s.hint"></small>
+                    </label>
+
+                    <input class="check" type="checkbox" x-show="s.type === 'toggle'"
+                           :id="'opt-' + s.id" x-model="state[s.id].on" @change="save()">
+
+                    <select class="select" x-show="s.type === 'select'" :id="'sel-' + s.id"
+                            x-model="state[s.id].value" @change="save()"
+                            x-init="setTimeout(() => { $el.value = state[s.id].value }, 0)"
+                            :aria-label="s.label + ' value'" :disabled="!state[s.id].on">
+                      <template x-for="o in s.options" :key="o.value">
+                        <option :value="o.value" x-text="o.label"></option>
+                      </template>
+                    </select>
+                  </div>
+                </template>
+              </div>
+            </section>
+          </template>
+
+          <section class="group">
+            <h2>Your shortcuts</h2>
+            <div class="card">
+              <p class="card-empty" x-show="!activeShortcuts.length">
+                No shortcut mappings selected.
+              </p>
+              <ul class="shortcuts">
+                <template x-for="sc in activeShortcuts" :key="sc.id">
+                  <li>
+                    <kbd x-text="sc.key"></kbd>
+                    <span x-text="sc.desc"></span>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <aside class="preview" aria-label="Generated vimrc">
+          <div class="codebox">
+            <div class="preview-head">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="preview-file">~/.vimrc</span>
+              <span class="line-count" x-text="lineLabel"></span>
+            </div>
+
+            <pre x-show="hasOutput" x-text="preview" tabindex="0" aria-label="Vimrc preview"></pre>
+            <p class="empty" x-show="!hasOutput">Nothing selected yet. Turn a few options on to build a config.</p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" :disabled="!hasOutput"
+                    @click="copy(preview, 'config')"
+                    x-text="copied === 'config' ? 'Copied!' : 'Copy config'">Copy config</button>
+            <button type="button" class="btn" :disabled="!hasOutput" @click="download()">Download</button>
+          </div>
+
+          <div class="actions actions-quiet">
+            <button type="button" class="btn btn-quiet" :disabled="!hasOutput"
+                    @click="copy(shellCommand, 'shell')"
+                    x-text="copied === 'shell' ? 'Copied!' : 'Copy shell command'">Copy shell command</button>
+            <button type="button" class="btn btn-quiet" :disabled="!hasOutput"
+                    @click="copy(shareUrl, 'link')"
+                    x-text="copied === 'link' ? 'Copied!' : 'Share link'">Share link</button>
+          </div>
+
+          <span class="sr-only" aria-live="polite"
+                x-text="copied ? 'Copied to clipboard' : ''"></span>
+
+          <p class="note">
+            Download saves <code>vimrc</code>. Rename it to <code>.vimrc</code>
+            (Linux/macOS) or <code>_vimrc</code> (Windows).
+          </p>
+        </aside>
+      </div>
+
+      <div class="bar">
+        <span class="line-count" x-text="lineLabel"></span>
+        <div class="bar-actions">
+          <button type="button" class="btn" :disabled="!hasOutput"
+                  @click="copy(preview, 'config')"
+                  x-text="copied === 'config' ? 'Copied!' : 'Copy'">Copy</button>
+          <button type="button" class="btn btn-primary" :disabled="!hasOutput" @click="download()">Download</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc" id="install">
+      <h2>Install the file</h2>
+      <p>Three steps, no plugins to fetch. Back up an existing config first.</p>
+
+      <ol class="steps">
+        <li>
+          <h3>Save it as <code>~/.vimrc</code></h3>
+          <p>Download saves <code>vimrc</code> because browsers strip a leading
+            dot. Move it into place:</p>
+          <pre class="snippet">mv ~/Downloads/vimrc ~/.vimrc</pre>
+        </li>
+        <li>
+          <h3>Check that Vim reads it</h3>
+          <p>Open Vim and run:</p>
+          <pre class="snippet">:echo $MYVIMRC</pre>
+        </li>
+        <li>
+          <h3>Reload after edits</h3>
+          <p>No restart needed:</p>
+          <pre class="snippet">:source $MYVIMRC</pre>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <h3>Windows</h3>
+        <p>
+          Rename the download to <code>%USERPROFILE%\_vimrc</code> (for example
+          <code>C:\Users\you\_vimrc</code>). Save it as UTF-8 without a BOM, then
+          check with <code>:echo $MYVIMRC</code> and reload with
+          <code>:source $MYVIMRC</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="doc" id="learn">
+      <h2>Learn the basics</h2>
+      <p>
+        Vim is a modal editor: <strong>Normal mode</strong> is for commands,
+        <strong>Insert mode</strong> is for typing. <kbd>Esc</kbd> always brings
+        you back to Normal mode. Run <code>vim notes.txt</code> and try these:
+      </p>
+
+      <div class="table-wrap">
+        <table class="keys">
+          <thead>
+            <tr><th>Key</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>i</kbd></td><td>Insert mode: type normally</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Back to Normal mode</td></tr>
+            <tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Move left, down, up, right</td></tr>
+            <tr><td><kbd>w</kbd> / <kbd>b</kbd></td><td>Next / previous word</td></tr>
+            <tr><td><kbd>gg</kbd> / <kbd>G</kbd></td><td>Top / bottom of the file</td></tr>
+            <tr><td><kbd>x</kbd> / <kbd>dd</kbd></td><td>Delete a character / a line</td></tr>
+            <tr><td><kbd>yy</kbd> / <kbd>p</kbd></td><td>Copy a line / paste it</td></tr>
+            <tr><td><kbd>u</kbd> / <kbd>Ctrl-r</kbd></td><td>Undo / redo</td></tr>
+            <tr><td><kbd>/word</kbd></td><td>Search; <kbd>n</kbd> and <kbd>N</kbd> jump between matches</td></tr>
+            <tr><td><kbd>:w</kbd> / <kbd>:q</kbd></td><td>Save / quit (<kbd>:wq</kbd> does both)</td></tr>
+            <tr><td><kbd>:help</kbd></td><td>Built-in manual (<kbd>:q</kbd> closes it)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note">
+        Want modeless editing? Pick the <strong>Modeless</strong> preset: Vim
+        starts in Insert mode like <code>vim -y</code>, and <kbd>Ctrl-Q</kbd>
+        quits.
+      </p>
+    </section>
+
+    <section class="doc" id="faq">
+      <h2>Questions</h2>
+
+      <details>
+        <summary>Why is the download called <code>vimrc</code>, not <code>.vimrc</code>?</summary>
+        <p>
+          Browsers strip a leading dot from downloaded filenames, so the file
+          arrives as <code>vimrc</code>. Rename it after downloading.
+        </p>
+      </details>
+
+      <details>
+        <summary>Why is a setting I ticked missing from the file?</summary>
+        <p>
+          Each option is only emitted when it is on. Some settings depend on
+          others: <code>shiftwidth</code> follows the tab width, and the
+          clipboard line is wrapped in <code>if has('clipboard')</code> so it is
+          skipped on builds without clipboard support.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do I undo a setting?</summary>
+        <p>
+          Delete its line from <code>~/.vimrc</code> and run
+          <code>:source $MYVIMRC</code>, or press <strong>Reset</strong> here to
+          go back to the Sensible preset. Check a value with
+          <code>:set number?</code> (any option name).
+        </p>
+      </details>
+
+      <details>
+        <summary>Does this install plugins or a plugin manager?</summary>
+        <p>
+          No. Every line is stock Vim, so the file works on any Vim 9 install
+          with no downloads. That is also why there is no LSP or file-tree
+          section.
+        </p>
+      </details>
+
+      <details>
+        <summary>What does the Modeless preset change?</summary>
+        <p>
+          It adds <code>insertmode</code>, mouse selection, arrow keys that wrap
+          across lines, and <kbd>Ctrl-Q</kbd> to quit — the same idea as
+          <code>vim -y</code>. <kbd>Esc</kbd> still works for commands.
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Runs entirely in your browser. Nothing is uploaded.</p>
+    <p>Not affiliated with the Vim project. Vim is released under the Vim license.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

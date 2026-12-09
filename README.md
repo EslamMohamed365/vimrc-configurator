@@ -1,0 +1,64 @@
+# Vimrc Configurator
+
+A static single-page app that builds a plugin-free Vim `.vimrc`. Pick one of
+four presets or fine-tune 42 options grouped into five cards; the generated file
+is previewed live and can be copied, downloaded, or shared as a link. The page
+also covers installing the config, Vim basics, and common questions.
+
+Built with plain HTML, CSS, vanilla ES modules, and Alpine.js 3 from a CDN. No
+build step, no backend, no tracking.
+
+## Run
+
+```sh
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+ES modules do not load from `file://`, so use a local server. An internet
+connection is needed for the Alpine.js CDN script.
+
+## Test
+
+```sh
+npm test        # node --test tests/   (Node 20+)
+```
+
+Tests cover the pure generator in `vimrc.js`: default/minimal/full/clear
+selections, excluded options, leader and tab-width handling, easy mode,
+duplicate-free output, and absence of plugin lines.
+
+## Structure
+
+```
+index.html              page shell: generator, install, learn, FAQ
+style.css               layout, dark/light themes, responsive rules
+app.js                  Alpine component: state, storage, presets, share/copy/download
+vimrc.js                settings catalog + pure buildVimrc(state)
+package.json            type: module and test script (no dependencies)
+tests/vimrc.test.mjs    generator tests
+spec/                   product spec
+tasks/                  implementation plan and task list
+```
+
+## Notes
+
+- Presets: **Minimal**, **Sensible** (default), **Everything**, **Modeless**;
+  the matching preset is highlighted. **Reset** returns to Sensible.
+- **Show extras** reveals the 13 optional settings (remembered across reloads).
+- The "Your shortcuts" card lists the mappings currently enabled.
+- **Copy shell command** copies a `cat > ~/.vimrc` heredoc; **Share link**
+  copies a URL that restores the current selection.
+- **Modeless** reproduces `vim -y` / `evim`: Vim starts in Insert mode, uses
+  mouse selection, and arrow keys wrap across lines. `Ctrl-Q` quits; Esc still
+  works for commands.
+- The config uses stock Vim only — no plugin manager, no plugins.
+
+## Install the generated file
+
+- Linux/macOS: rename the downloaded `vimrc` to `~/.vimrc`, verify with
+  `:echo $MYVIMRC`, reload with `:source ~/.vimrc`.
+- Windows: rename the downloaded `vimrc` to `%USERPROFILE%\_vimrc`, verify with
+  `:echo $MYVIMRC`, reload with `:source $MYVIMRC`.
+
+Back up an existing config first and save as UTF-8 without a BOM.
