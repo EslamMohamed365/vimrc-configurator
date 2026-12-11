@@ -8,6 +8,22 @@ also covers installing the config, Vim basics, and common questions.
 Built with plain HTML, CSS, vanilla ES modules, and Alpine.js 3 from a CDN. No
 build step, no backend, no tracking.
 
+**Use it online: <https://eslammohamed365.github.io/vimrc-configurator/>**
+
+## Use the website
+
+1. Pick a preset (Minimal, Sensible, Everything, Modeless) or tick the options
+   you want under each card. The `.vimrc` preview updates as you go.
+2. Click **Download** to save the file, or **Copy** to copy its contents.
+3. Click **Copy shell command** for a one-liner that writes it straight to
+   `~/.vimrc`, or **Share link** to copy a URL that restores your selection.
+4. Follow the on-page *Install* section to activate it, or see
+   [Install the generated file](#install-the-generated-file) below.
+
+Your browser remembers the selection between visits. No account, no upload —
+everything runs client-side. Requires an internet connection for the Alpine.js
+CDN script.
+
 ## Run
 
 ```sh
@@ -38,6 +54,12 @@ npm test        # node --test tests/   (Node 20+)
 Tests cover the pure generator in `vimrc.js`: default/minimal/full/clear
 selections, excluded options, leader and tab-width handling, easy mode,
 duplicate-free output, and absence of plugin lines.
+
+## Deploy
+
+The site is published with GitHub Pages from the `main` branch root, so every
+push to `main` goes live within a minute at the URL above. No workflow, build
+step, or secrets are involved.
 
 ## Structure
 
