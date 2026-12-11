@@ -129,25 +129,25 @@
           <div class="actions">
             <button type="button" class="btn btn-primary" :disabled="!hasOutput"
                     @click="copy(preview, 'config')"
-                    x-text="copied === 'config' ? 'Copied!' : 'Copy config'">Copy config</button>
+                    x-text="copyLabel('config', 'Copy config')">Copy config</button>
             <button type="button" class="btn" :disabled="!hasOutput" @click="download()">Download</button>
           </div>
 
           <div class="actions actions-quiet">
             <button type="button" class="btn btn-quiet" :disabled="!hasOutput"
                     @click="copy(shellCommand, 'shell')"
-                    x-text="copied === 'shell' ? 'Copied!' : 'Copy shell command'">Copy shell command</button>
+                    x-text="copyLabel('shell', 'Copy shell command')">Copy shell command</button>
             <button type="button" class="btn btn-quiet" :disabled="!hasOutput"
                     @click="copy(shareUrl, 'link')"
-                    x-text="copied === 'link' ? 'Copied!' : 'Share link'">Share link</button>
+                    x-text="copyLabel('link', 'Share link')">Share link</button>
           </div>
 
-          <span class="sr-only" aria-live="polite"
-                x-text="copied ? 'Copied to clipboard' : ''"></span>
+          <span class="sr-only" aria-live="polite" x-text="copyStatus"></span>
 
           <p class="note">
             Download saves <code>vimrc</code>. Rename it to <code>.vimrc</code>
-            (Linux/macOS) or <code>_vimrc</code> (Windows).
+            (Linux/macOS) or <code>_vimrc</code> (Windows). If copy is blocked,
+            select the preview and press <kbd>Ctrl-C</kbd>.
           </p>
         </aside>
       </div>
@@ -157,7 +157,7 @@
         <div class="bar-actions">
           <button type="button" class="btn" :disabled="!hasOutput"
                   @click="copy(preview, 'config')"
-                  x-text="copied === 'config' ? 'Copied!' : 'Copy'">Copy</button>
+                  x-text="copyLabel('config', 'Copy')">Copy</button>
           <button type="button" class="btn btn-primary" :disabled="!hasOutput" @click="download()">Download</button>
         </div>
       </div>

@@ -74,10 +74,10 @@ function vimrcApp() {
         if (!Array.isArray(data.o)) return false;
         const next = clearState();
         for (const id of data.o) {
-          if (next[id]) next[id].on = true;
+          if (Object.hasOwn(next, id)) next[id].on = true;
         }
         for (const [id, value] of Object.entries(data.v || {})) {
-          if (next[id]) next[id].value = value;
+          if (Object.hasOwn(next, id)) next[id].value = value;
         }
         this.state = next;
         this.showAdvanced = data.a === true;
@@ -204,17 +204,31 @@ function vimrcApp() {
 
     async copy(text, kind = 'config') {
       if (!text) return;
-      await this.writeClipboard(text);
-      this.copied = kind;
+      const ok = await this.writeClipboard(text);
+      this.copied = ok ? kind : `${kind}-failed`;
       clearTimeout(this.copyTimer);
       this.copyTimer = setTimeout(() => {
         this.copied = '';
-      }, 1600);
+      }, ok ? 1600 : 6000);
+    },
+
+    copyLabel(kind, text) {
+      if (this.copied === kind) return 'Copied!';
+      if (this.copied === `${kind}-failed`) return 'Copy failed';
+      return text;
+    },
+
+    get copyStatus() {
+      if (!this.copied) return '';
+      return this.copied.endsWith('-failed')
+        ? 'Copy failed. Select the preview and press Ctrl-C.'
+        : 'Copied to clipboard';
     },
 
     async writeClipboard(text) {
       try {
         await navigator.clipboard.writeText(text);
+        return true;
       } catch {
         const helper = document.createElement('textarea');
         helper.value = text;
@@ -222,9 +236,14 @@ function vimrcApp() {
         helper.style.position = 'fixed';
         helper.style.opacity = '0';
         document.body.appendChild(helper);
-        helper.select();
-        document.execCommand('copy');
-        helper.remove();
+        try {
+          helper.select();
+          return document.execCommand('copy');
+        } catch {
+          return false;
+        } finally {
+          helper.remove();
+        }
       }
     },
 
