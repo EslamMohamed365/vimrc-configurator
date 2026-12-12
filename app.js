@@ -49,7 +49,7 @@ function vimrcApp() {
     copyTimer: null,
 
     init() {
-      this.loadCheatsheet();
+      void this.loadCheatsheet();
       if (this.loadShared()) return;
       const saved = readSaved();
       if (saved?.state) {
@@ -249,20 +249,7 @@ function vimrcApp() {
         await navigator.clipboard.writeText(text);
         return true;
       } catch {
-        const helper = document.createElement('textarea');
-        helper.value = text;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.opacity = '0';
-        document.body.appendChild(helper);
-        try {
-          helper.select();
-          return document.execCommand('copy');
-        } catch {
-          return false;
-        } finally {
-          helper.remove();
-        }
+        return false;
       }
     },
 

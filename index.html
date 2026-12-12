@@ -214,7 +214,7 @@
 
       <template x-for="group in keyGroups" :key="group.title">
         <section class="cheat-group">
-          <h3 x-text="group.title"></h3>
+          <h3 x-text="group.title">Commands</h3>
           <div class="table-wrap">
             <ul class="shortcuts cheat-list">
               <template x-for="entry in group.entries" :key="entry[0]">
