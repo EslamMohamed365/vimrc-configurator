@@ -36,7 +36,8 @@ index.html              → page shell: generator + docs, Alpine template
 style.css               → layout and theme
 app.js                  → Alpine component: state, presets, share, localStorage, copy/download
 vimrc.js                → settings catalog, selection sets, pure buildVimrc(state)
-cheatsheet.js           → cheat-sheet categories and pure filterCheatsheet(query)
+cheatsheet.js           → pure filterCheatsheet(query)
+cheatsheet.json         → cheat-sheet categories and commands
 package.json            → type: module, test script (no dependencies)
 tests/vimrc.test.mjs    → generator tests (node:test)
 tests/cheatsheet.test.mjs → cheat-sheet filter tests
@@ -118,7 +119,8 @@ Static, readable content in `index.html` — no extra data files:
    - Back up an existing config first; save as plain UTF-8 without a BOM.
    - The Download button produces `vimrc` (browsers strip a leading dot);
      rename it to `.vimrc` on Linux/macOS or `_vimrc` on Windows.
-2. **Learn** — a searchable cheat sheet (`cheatsheet.js`) with 14 categories:
+2. **Learn** — a searchable cheat sheet (`cheatsheet.json`, filtered by
+   `cheatsheet.js`) with 14 categories:
    basics, cursor movement, insert mode, editing, visual mode, registers,
    marks/jumps, macros, cut/paste, indent, search/replace, exiting/files,
    tabs/windows, folds. Typing in the filter narrows entries by key or
