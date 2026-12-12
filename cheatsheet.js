@@ -1,13 +1,9 @@
-// Pure cheat-sheet filter. The command data lives in cheatsheet.json.
+// Pure filter over the cheat-sheet data in cheatsheet.json.
 
-import cheatsheet from './cheatsheet.json' with { type: 'json' };
-
-export { cheatsheet };
-
-export function filterCheatsheet(query) {
+export function filterCheatsheet(groups, query) {
   const q = query.trim().toLowerCase();
-  if (!q) return cheatsheet;
-  return cheatsheet
+  if (!q) return groups;
+  return groups
     .map((group) => ({
       title: group.title,
       entries: group.entries.filter(([keys, desc]) =>

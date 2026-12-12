@@ -43,7 +43,7 @@ docker run --rm -p 8080:80 vimrc-configurator
 # open http://localhost:8080
 ```
 
-The image is nginx:alpine plus the five static files; no build step or runtime
+The image is nginx:alpine plus the six static files; no build step or runtime
 dependencies beyond internet access for the Alpine.js CDN.
 
 ## Test
@@ -70,7 +70,7 @@ index.html              page shell: generator, install, cheat sheet, FAQ
 style.css               layout, dark/light themes, responsive rules
 app.js                  Alpine component: state, storage, presets, share/copy/download
 vimrc.js                settings catalog + pure buildVimrc(state)
-cheatsheet.js           pure filterCheatsheet(query)
+cheatsheet.js           pure filterCheatsheet(groups, query)
 cheatsheet.json         cheat-sheet categories and commands
 package.json            type: module and test script (no dependencies)
 tests/vimrc.test.mjs    generator tests

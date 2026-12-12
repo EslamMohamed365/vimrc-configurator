@@ -43,10 +43,13 @@ function vimrcApp() {
     theme: 'light',
     showAdvanced: false,
     keyQuery: '',
+    cheatsheet: [],
+    cheatsheetFailed: false,
     copied: '',
     copyTimer: null,
 
     init() {
+      this.loadCheatsheet();
       if (this.loadShared()) return;
       const saved = readSaved();
       if (saved?.state) {
@@ -64,6 +67,16 @@ function vimrcApp() {
       }
       const advancedOn = this.advanced.some((s) => this.state[s.id].on);
       this.showAdvanced = typeof saved?.showAdvanced === 'boolean' ? saved.showAdvanced : advancedOn;
+    },
+
+    async loadCheatsheet() {
+      try {
+        const res = await fetch('cheatsheet.json');
+        if (!res.ok) throw new Error(res.status);
+        this.cheatsheet = await res.json();
+      } catch {
+        this.cheatsheetFailed = true;
+      }
     },
 
     // A #s=... hash (Share link) wins over the stored selection.
@@ -138,7 +151,7 @@ function vimrcApp() {
     },
 
     get keyGroups() {
-      return filterCheatsheet(this.keyQuery);
+      return filterCheatsheet(this.cheatsheet, this.keyQuery);
     },
 
     get shellCommand() {

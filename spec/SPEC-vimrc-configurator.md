@@ -36,7 +36,7 @@ index.html              → page shell: generator + docs, Alpine template
 style.css               → layout and theme
 app.js                  → Alpine component: state, presets, share, localStorage, copy/download
 vimrc.js                → settings catalog, selection sets, pure buildVimrc(state)
-cheatsheet.js           → pure filterCheatsheet(query)
+cheatsheet.js           → pure filterCheatsheet(groups, query)
 cheatsheet.json         → cheat-sheet categories and commands
 package.json            → type: module, test script (no dependencies)
 tests/vimrc.test.mjs    → generator tests (node:test)

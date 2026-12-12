@@ -200,7 +200,7 @@
     <section class="doc" id="learn">
       <h2>Learn Vim</h2>
       <p>
-        Vim is a modal editor: <strong>Normal mode</strong> is for commands,
+        Vim is a text editor with 3 modes: <strong>Normal mode</strong> is for commands,
         <strong>Insert mode</strong> is for typing. <kbd>Esc</kbd> always brings
         you back to Normal mode. Filter the cheat sheet below, or run
         <code>vimtutor</code> in a terminal for a guided lesson.
@@ -228,7 +228,10 @@
         </section>
       </template>
 
-      <p class="note" x-show="!keyGroups.length">
+      <p class="note" x-show="!cheatsheet.length"
+         x-text="cheatsheetFailed ? 'The cheat sheet could not be loaded.' : 'Loading cheat sheet…'"></p>
+
+      <p class="note" x-show="cheatsheet.length && !keyGroups.length">
         No commands match “<span x-text="keyQuery"></span>”.
       </p>
 
