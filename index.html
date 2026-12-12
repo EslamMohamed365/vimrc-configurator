@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build a clean, plugin-free Vim .vimrc in your browser and learn the Vim basics.">
+  <meta name="description" content="Build a clean, plugin-free Vim .vimrc in your browser and learn Vim from a searchable cheat sheet.">
   <title>Vim config generator — plugin-free .vimrc builder</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -198,33 +198,39 @@
     </section>
 
     <section class="doc" id="learn">
-      <h2>Learn the basics</h2>
+      <h2>Learn Vim</h2>
       <p>
         Vim is a modal editor: <strong>Normal mode</strong> is for commands,
         <strong>Insert mode</strong> is for typing. <kbd>Esc</kbd> always brings
-        you back to Normal mode. Run <code>vim notes.txt</code> and try these:
+        you back to Normal mode. Filter the cheat sheet below, or run
+        <code>vimtutor</code> in a terminal for a guided lesson.
       </p>
 
-      <div class="table-wrap">
-        <table class="keys">
-          <thead>
-            <tr><th>Key</th><th>What it does</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><kbd>i</kbd></td><td>Insert mode: type normally</td></tr>
-            <tr><td><kbd>Esc</kbd></td><td>Back to Normal mode</td></tr>
-            <tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Move left, down, up, right</td></tr>
-            <tr><td><kbd>w</kbd> / <kbd>b</kbd></td><td>Next / previous word</td></tr>
-            <tr><td><kbd>gg</kbd> / <kbd>G</kbd></td><td>Top / bottom of the file</td></tr>
-            <tr><td><kbd>x</kbd> / <kbd>dd</kbd></td><td>Delete a character / a line</td></tr>
-            <tr><td><kbd>yy</kbd> / <kbd>p</kbd></td><td>Copy a line / paste it</td></tr>
-            <tr><td><kbd>u</kbd> / <kbd>Ctrl-r</kbd></td><td>Undo / redo</td></tr>
-            <tr><td><kbd>/word</kbd></td><td>Search; <kbd>n</kbd> and <kbd>N</kbd> jump between matches</td></tr>
-            <tr><td><kbd>:w</kbd> / <kbd>:q</kbd></td><td>Save / quit (<kbd>:wq</kbd> does both)</td></tr>
-            <tr><td><kbd>:help</kbd></td><td>Built-in manual (<kbd>:q</kbd> closes it)</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <label class="cheat-search">
+        <span class="sr-only">Filter Vim commands</span>
+        <input type="search" x-model="keyQuery" autocomplete="off" spellcheck="false"
+               placeholder="Filter commands — try “macro”, “split”, “:s”">
+      </label>
+
+      <template x-for="group in keyGroups" :key="group.title">
+        <section class="cheat-group">
+          <h3 x-text="group.title"></h3>
+          <div class="table-wrap">
+            <ul class="shortcuts cheat-list">
+              <template x-for="entry in group.entries" :key="entry[0]">
+                <li>
+                  <kbd x-text="entry[0]"></kbd>
+                  <span x-text="entry[1]"></span>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </section>
+      </template>
+
+      <p class="note" x-show="!keyGroups.length">
+        No commands match “<span x-text="keyQuery"></span>”.
+      </p>
 
       <p class="note">
         Want modeless editing? Pick the <strong>Modeless</strong> preset: Vim

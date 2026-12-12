@@ -661,29 +661,49 @@ kbd {
   background: var(--panel);
 }
 
-.keys {
+.cheat-search {
+  display: block;
+  margin: 16px 0 4px;
+}
+
+.cheat-search input {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.89rem;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
 }
 
-.keys th,
-.keys td {
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-
-.keys th {
+.cheat-search input::placeholder {
   color: var(--muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
-.keys tr:last-child td {
-  border-bottom: 0;
+.cheat-group h3 {
+  margin: 20px 0 2px 2px;
+  font-size: 0.95rem;
+}
+
+.cheat-group .table-wrap {
+  margin-top: 8px;
+}
+
+.cheat-list {
+  padding: 2px 14px;
+}
+
+.cheat-list li {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) 1fr;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.cheat-list kbd {
+  justify-self: start;
+  white-space: normal;
 }
 
 #faq details {
@@ -826,5 +846,10 @@ kbd {
 
   .actions-quiet {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .cheat-list li {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 }

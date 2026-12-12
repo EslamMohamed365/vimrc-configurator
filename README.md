@@ -3,7 +3,8 @@
 A static single-page app that builds a plugin-free Vim `.vimrc`. Pick one of
 four presets or fine-tune 42 options grouped into five cards; the generated file
 is previewed live and can be copied, downloaded, or shared as a link. The page
-also covers installing the config, Vim basics, and common questions.
+also covers installing the config, a searchable Vim cheat sheet, and common
+questions.
 
 Built with plain HTML, CSS, vanilla ES modules, and Alpine.js 3 from a CDN. No
 build step, no backend, no tracking.
@@ -51,9 +52,10 @@ dependencies beyond internet access for the Alpine.js CDN.
 npm test        # node --test tests/   (Node 20+)
 ```
 
-Tests cover the pure generator in `vimrc.js`: default/minimal/full/clear
+Tests cover the pure generator in `vimrc.js` (default/minimal/full/clear
 selections, excluded options, leader and tab-width handling, easy mode,
-duplicate-free output, and absence of plugin lines.
+duplicate-free output, absence of plugin lines) and the cheat-sheet filter in
+`cheatsheet.js`.
 
 ## Deploy
 
@@ -64,12 +66,14 @@ step, or secrets are involved.
 ## Structure
 
 ```
-index.html              page shell: generator, install, learn, FAQ
+index.html              page shell: generator, install, cheat sheet, FAQ
 style.css               layout, dark/light themes, responsive rules
 app.js                  Alpine component: state, storage, presets, share/copy/download
 vimrc.js                settings catalog + pure buildVimrc(state)
+cheatsheet.js           cheat-sheet categories + pure filterCheatsheet(query)
 package.json            type: module and test script (no dependencies)
 tests/vimrc.test.mjs    generator tests
+tests/cheatsheet.test.mjs  cheat-sheet filter tests
 spec/                   product spec
 tasks/                  implementation plan and task list
 ```

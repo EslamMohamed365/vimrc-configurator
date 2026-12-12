@@ -36,8 +36,10 @@ index.html              → page shell: generator + docs, Alpine template
 style.css               → layout and theme
 app.js                  → Alpine component: state, presets, share, localStorage, copy/download
 vimrc.js                → settings catalog, selection sets, pure buildVimrc(state)
+cheatsheet.js           → cheat-sheet categories and pure filterCheatsheet(query)
 package.json            → type: module, test script (no dependencies)
 tests/vimrc.test.mjs    → generator tests (node:test)
+tests/cheatsheet.test.mjs → cheat-sheet filter tests
 spec/                   → this spec
 README.md               → run/test instructions
 ```
@@ -102,7 +104,7 @@ Rules:
   command, Share link, and a note to rename `vimrc` to `.vimrc` / `_vimrc`.
 - Mobile (≤900px): single column with the preview last, plus a fixed bottom bar
   with line count, Copy, and Download.
-- Docs below the generator: install steps, key table, and FAQ.
+- Docs below the generator: install steps, searchable cheat sheet, and FAQ.
 
 ## Docs (single page)
 
@@ -116,8 +118,11 @@ Static, readable content in `index.html` — no extra data files:
    - Back up an existing config first; save as plain UTF-8 without a BOM.
    - The Download button produces `vimrc` (browsers strip a leading dot);
      rename it to `.vimrc` on Linux/macOS or `_vimrc` on Windows.
-2. **Learn** — `i`, `Esc`, `hjkl`, `w/b`, `gg/G`, `x`/`dd`, `yy`/`p`,
-   `u`/`Ctrl-r`, `/word`, `:w`/`:q`, `:help`; note the Modeless preset.
+2. **Learn** — a searchable cheat sheet (`cheatsheet.js`) with 14 categories:
+   basics, cursor movement, insert mode, editing, visual mode, registers,
+   marks/jumps, macros, cut/paste, indent, search/replace, exiting/files,
+   tabs/windows, folds. Typing in the filter narrows entries by key or
+   description and hides empty categories; a note covers the Modeless preset.
 3. **FAQ** — download name, missing settings, undoing a setting, plugins, and
    what Modeless changes.
 
@@ -127,6 +132,9 @@ Static, readable content in `index.html` — no extra data files:
   unchecked settings, leader key substitution, empty/edge values, no duplicate
   lines, no plugin/manager lines, easy mode emits insertmode, wrapping, and
   Ctrl-Q quit.
+- `tests/cheatsheet.test.mjs`: data shape, empty query returns everything,
+  case-insensitive key/description matching, empty categories dropped, and no
+  match returns nothing.
 - Manual: copy/download match preview; reload persists; generated file loads
   with `vim -u <file> -es +q` when Vim is installed.
 

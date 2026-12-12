@@ -9,6 +9,7 @@ import {
   modelessState,
   buildVimrc,
 } from './vimrc.js';
+import { filterCheatsheet } from './cheatsheet.js';
 
 const STORAGE_KEY = 'vimrc-configurator-v1';
 
@@ -41,6 +42,7 @@ function vimrcApp() {
     state: createDefaultState(),
     theme: 'light',
     showAdvanced: false,
+    keyQuery: '',
     copied: '',
     copyTimer: null,
 
@@ -133,6 +135,10 @@ function vimrcApp() {
       return settings
         .filter((s) => s.shortcut && this.state[s.id].on)
         .map((s) => ({ id: s.id, key: s.shortcut, desc: s.desc }));
+    },
+
+    get keyGroups() {
+      return filterCheatsheet(this.keyQuery);
     },
 
     get shellCommand() {
