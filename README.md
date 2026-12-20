@@ -11,6 +11,11 @@ build step, no backend, no tracking.
 
 **Use it online: <https://eslammohamed365.github.io/vimrc-configurator/>**
 
+## Project documents
+
+- [UML Diagrams](https://drive.google.com/file/d/1ZN7RY2Rg383fvhb-vfcUGOrmkmbH-Rwa/view?usp=drivesdk) — use-case, class, object, sequence, activity, and component diagrams.
+- [Software Requirements Specification (SRS)](https://drive.google.com/file/d/1Lj2VucH5rjI4ssgDXc6thYsS7YK28PzX/view?usp=drivesdk) — project scope, functional and non-functional requirements, and option/preset summaries.
+
 ## Use the website
 
 1. Pick a preset (Minimal, Sensible, Everything, Modeless) or tick the options
